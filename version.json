@@ -1,6 +1,6 @@
 {
-  "versionCode": 19,
-  "versionName": "2.8",
-  "apk": "ZmaneiHayom-2.8.apk",
-  "notes": "• מסך אודות (בתחתית \"שיטות\"): דיוק, מקורות, פרטיות ודיווח על טעות"
+  "versionCode": 20,
+  "versionName": "2.9",
+  "apk": "ZmaneiHayom-2.9.apk",
+  "notes": "• אם האפליקציה נסגרת בטעות, בפתיחה הבאה אפשר לשלוח דיווח במייל"
 }
