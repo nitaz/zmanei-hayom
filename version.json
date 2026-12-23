@@ -1,6 +1,6 @@
 {
-  "versionCode": 18,
-  "versionName": "2.7",
-  "apk": "ZmaneiHayom-2.7.apk",
-  "notes": "• תיקון הקצה התחתון של הכרטיסים במראה הזכוכית"
+  "versionCode": 19,
+  "versionName": "2.8",
+  "apk": "ZmaneiHayom-2.8.apk",
+  "notes": "• מסך אודות (בתחתית \"שיטות\"): דיוק, מקורות, פרטיות ודיווח על טעות"
 }
