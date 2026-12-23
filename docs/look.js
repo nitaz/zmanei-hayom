@@ -77,7 +77,10 @@ function drawArc(cv, L, along) {
   c.beginPath(); c.moveTo(s.x0, s.base); c.quadraticCurveTo(s.cx, s.cy, s.x1, s.base); c.stroke(); c.setLineDash([]);
   c.globalAlpha = heavy ? .55 : 1;
   if (L.daytime) { c.fillStyle = L.sun + (heavy ? "22" : "55"); c.beginPath(); c.arc(s.x, s.y, r * 1.8, 0, 7); c.fill(); c.fillStyle = L.sun; c.beginPath(); c.arc(s.x, s.y, r, 0, 7); c.fill(); }
-  else { c.fillStyle = L.sun; c.beginPath(); c.arc(s.x, s.y, r, 0, 7); c.fill(); c.globalAlpha = 1; c.fillStyle = mix(L.top, L.bottom, Math.min(1, Math.max(0, s.y / h))); c.beginPath(); c.arc(s.x + 5, s.y - 4, r * .92, 0, 7); c.fill(); }
+  else {   // the crescent: the moon with a bite taken out, so the sky shows through
+    c.fillStyle = L.sun; c.beginPath(); c.arc(s.x, s.y, r, 0, 7); c.fill();
+    c.globalAlpha = 1; c.globalCompositeOperation = "destination-out"; c.beginPath(); c.arc(s.x + 5, s.y - 4, r * .92, 0, 7); c.fill(); c.globalCompositeOperation = "source-over";
+  }
   c.globalAlpha = 1;
   if (L.weather >= PARTLY) {
     let light = L.weather >= RAIN ? "rgba(201,210,220,.85)" : L.daytime ? "rgba(255,255,255,.95)" : "rgba(185,194,216,.7)";

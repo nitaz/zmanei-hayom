@@ -82,10 +82,13 @@ function paint(L) {
 function drawSky(L, along) {
   const cv = $("arc"), s = sunAt(cv.clientWidth, cv.clientHeight, along);
   drawArc(cv, L, along);
-  if (L.glow && (L.daytime || L.phase === DAWN || L.phase === DUSK)) {   // the light around the sun
-    const c = cv.getContext("2d"), r = Math.min(cv.clientHeight * .9, 60), g = c.createRadialGradient(s.x, s.y, 0, s.x, s.y, r);
-    g.addColorStop(0, L.glow); g.addColorStop(1, "rgba(255,255,255,0)");
-    c.globalCompositeOperation = "destination-over"; c.fillStyle = g; c.fillRect(0, 0, cv.clientWidth, cv.clientHeight); c.globalCompositeOperation = "source-over";
+  // the light around the sun: a soft disc of its own, free of the arc's edges, so it is never cut square
+  const glow = $("glow"), on = L.glow && (L.daytime || L.phase === DAWN || L.phase === DUSK);
+  glow.style.display = on ? "" : "none";
+  if (on) {
+    glow.style.left = (cv.offsetLeft + s.x - 150) + "px";
+    glow.style.top = (cv.offsetTop + s.y - 150) + "px";
+    glow.style.background = `radial-gradient(circle closest-side, ${L.glow}, transparent)`;
   }
 }
 function glide(L) {   // the sun glides along its arc to its place
@@ -114,7 +117,7 @@ function render() {
   if (shownPlace !== p.name) glide(L); else drawSky(L, (shownAlong = L.along));
   shownPlace = p.name;
   setText("placeName", p.name);
-  $("source").textContent = (S.follow ? (S.fix ? "לפי המיקום שלך, עודכן ב־" + clockAt(S.fix.at, p.zone) : "מחפש מיקום…") : "מקום קבוע")
+  $("source").textContent = (S.follow ? (S.fix ? "לפי המיקום · " + clockAt(S.fix.at, p.zone) : "מחפש מיקום…") : "מקום קבוע")
     + (S.follow && S.fix && S.fix.acc >= 1000 ? ` · משוער ±${Math.round(S.fix.acc / 1000)} ק״מ` : "") + (p.checked ? "" : " · זמן משוער");
   $("weather").textContent = w ? `${Math.round(w.temp)}° · ${WEATHER_NAMES[weatherKind(w.code)]}` : "";
   const fav = S.favorites.some(f => f.name === p.name);
