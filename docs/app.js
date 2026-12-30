@@ -331,12 +331,21 @@ function bearing(lat, lon) {
   const y = Math.sin(dl) * Math.cos(f2), x = Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl);
   return (Math.atan2(y, x) / R + 360) % 360;
 }
+/** The magnetic declination, roughly (2026), where people of this app are: Israel, the north-east of the US. */
+function declination(lat, lon) {
+  if (lon > 25 && lon < 45 && lat > 25 && lat < 40) return 5;    // Israel and around: 4.5 to 5.5 east
+  if (lon > -80 && lon < -66 && lat > 36 && lat < 46) return -13; // New York, New Jersey: about 13 west
+  if (lon > -10 && lon < 30 && lat > 35 && lat < 60) return 3;    // Europe, roughly
+  return 0;
+}
 function farKm(lat, lon) {
   const r = x => x * R, f1 = r(lat), f2 = r(31.7781), dl = r(35.2354 - lon);
   return 6371 * Math.acos(Math.min(1, Math.sin(f1) * Math.sin(f2) + Math.cos(f1) * Math.cos(f2) * Math.cos(dl)));
 }
 async function compass() {
-  const p = place(), target = bearing(p.lat, p.lon), far = farKm(p.lat, p.lon), L = look;
+  // from where the phone stands now (its fix of the last six hours), not the place chosen for the times
+  const p = place(), here = S.fix && Date.now() - S.fix.at < 6 * H ? S.fix : p;
+  const target = bearing(here.lat, here.lon), far = farKm(here.lat, here.lon), L = look, decl = declination(here.lat, here.lon);
   if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") {
     try { if (await DeviceOrientationEvent.requestPermission() !== "granted") { toast("צריך לאשר גישה לחיישני התנועה"); return; } } catch (e) { /* asked already */ }
   }
@@ -352,7 +361,7 @@ async function compass() {
   const wrap = d => ((d % 360) + 540) % 360 - 180;
   const onTurn = e => {
     let h = null;
-    if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading + 4.5;   // iPhone: from magnetic north; the declination in Israel
+    if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading + decl;   // iPhone: from magnetic north, so the local declination is added
     else if (e.absolute && e.alpha != null) h = 360 - e.alpha;
     if (h == null) return;
     if (isNaN(shown)) shown = h + 120;
